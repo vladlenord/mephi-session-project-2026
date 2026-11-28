@@ -1,0 +1,6 @@
+ID     | Command line                                                      | Date and time    | Action(s)      | Altered
+------------------------------------------------------------------------------------------------------------------------
+     4 | install -y policycoreutils-python-utils                           | 2026-11-28 21:55 | Install        |    8  <
+     3 | install -y nginx libcap-ng-utils                                  | 2026-11-28 21:32 | Install        |    9 > 
+     2 | upgrade -y                                                        | 2026-11-28 21:29 | I, O, U        |  195 E<
+     1 |                                                                   | 2026-11-28 21:03 | Install        |  555 >E

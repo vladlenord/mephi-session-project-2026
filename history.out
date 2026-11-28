@@ -1,0 +1,193 @@
+    1  whoami
+    2  dnf upgrade -y
+    3  dnf install -y nginx libcap-ng-utils
+    4  rpm -q nginx libcap-ng-utils
+    5  dnf install -y dnf-plugins-core
+    6  dnf download --destdir=/tmp tcpdump
+    7  ls -lh /tmp/tcpdump*.rpm
+    8  rpm -Uvh /tmp/tcpdump*.rpm
+    9  rpm -q tcpdump
+   10  rpm -Uvh /tmp/tcpdump-4.99.5-1.red80.x86_64.rpm
+   11  rpm -q tcpdump
+   12  command -v tcpdump
+   13  readlink -f /sbin/tcpdump
+   14  dnf history > ~/dnf.out
+   15  cat ~/dnf.out
+   16  history -a
+   17  hostnamectl set-hostname mphei-2026.domain.local
+   18  hostnamectl
+   19  nmcli device status
+   20  nmcli connection show
+   21  ip - br a
+   22  ping -c 4 8.8.8.8 
+   23  ping -c 4 8.8.8.8 | tee ~/ping.out
+   24  systemctl ststus sshd --no-pager
+   25  systemctl status sshd --no-pager
+   26  ssh -T | grep permitrootlogin
+   27  sshd -T | grep passwroddauthentication
+   28  sshd -T | grep passwordauthentication
+   29  sshd -T | grep permitrootlogin
+   30  useradd -m -G wheel admin
+   31  passwd admin
+   32  id admin
+   33  shutdown -h now
+   34  lsblk -o NAME,SIZE,TYPE,FSTYPE,MOUNTPOINT
+   35  fdisk /dev/sdb
+   36  mkfs.ext4 -L MEPHI_WEB /dev/sdb1
+   37  lsblk -o NAME,SIZE,FSTYPE,LABEL,MOUNTPOINT
+   38  mkdir -p /mephi-web
+   39  mount LABEL=MEPHI_WEB /mephi-web
+   40  df -hT /mephi-web
+   41  cp /etc/fstab /etc/fstab.bak
+   42  echo 'LABEL=MEPHI_WEB /mephi-web ext4 defaults 0 2' >> /etc/fstab
+   43  cat /etc/fstab
+   44  findmnt --verify --verbose
+   45  umount /mephi-web
+   46  systemctl daemon-reload
+   47  mount -a
+   48  df -hT /mephi-web
+   49  findmnt --verify --verbose
+   50  history -a
+   51  reboot
+   52  df -hT /mephi-web
+   53  hostnamectl --static
+   54  uptime
+   55  hostnamectl set-hostname mephi-2026.domain.local
+   56  hostnamectl --static
+   57  systemctl enable --now nginx
+   58  systemctl status nginx --no-pager
+   59  journalctl -u nginx -b --no-pager > ~/journalctl.out
+   60  cat ~/journalctl.out
+   61  ls -lh /root/*.out
+   62  groupadd developers
+   63  groupadd -g 4444 curators
+   64  getent group developers curators
+   65  useradd -m -u 5501 -g developers user1
+   66  useradd -m -u 5502 -g developers user2
+   67  useradd -m -u 5503 -g developers user3
+   68  useradd -m -g curators curator1
+   69  useradd -m -g curators curator2
+   70  id user1
+   71  id user2
+   72  id user3
+   73  id curator1
+   74  id curator2
+   75  ls -l /home
+   76  mkdir -p /data/mephi-2026
+   77  chown root:developers /data/mephi-2026
+   78  chmod 2770 /data/mephi-2026
+   79  ls -ld /data/mephi-2026
+   80  dnf install -y acl
+   81  setfacl -m g:curators:rx /data/mephi-2026
+   82  setfacl -d -m u::rwx,g::rwx,g:curators:rx,m::rwx,o::--- /data/mephi-2026
+   83  getfacl /data/mephi-2026
+   84  runuser -u user1 -- sh -c 'echo "Created by user1" > /data/mephi-2026/test.txt'
+   85  runuser -u user2 -- sh -c 'echo "Edited by user2" >> /data/mephi-2026/test.txt'
+   86  runuser -u user3 -- sh -c 'echo "Edited by user3" >> /data/mephi-2026/test.txt'
+   87  cat /data/mephi-2026/test.txt
+   88  runuser -u curator1 -- cat /data/mephi-2026/test.txt
+   89  runuser -u curator2 -- cat /data/mephi-2026/test.txt
+   90  runuser -u curator1 -- sh -c 'echo "Curator test" >> /data/mephi-2026/test.txt'
+   91  runuser -u curator2 -- touch /data/mephi-2026/curator-test.txt
+   92  runuser -u admin -- ls /data/mephi-2026
+   93  getfacl /data/mephi-2026/test.txt
+   94  chmod u-s /usr/sbin/tcpdump
+   95  setcap cap_net_raw,cap_net_admin=ep /usr/sbin/tcpdump
+   96  getcap /usr/sbin/tcpdump
+   97  ls -l /usr/sbin/tcpdump
+   98  getcap /usr/sbin/tcpdump > /root/getcap.out
+   99  runuser -u user1 -- id
+  100  runuser -u user1 -- timeout 15 /usr/sbin/tcpdump -i enp0s3 -nn -c 3
+  101  getenforce
+  102  sestatus
+  103  cat /etc/selinux/config
+  104  getenforce > /root/getenforce.out
+  105  dnf install -y policycoreutils-python-utils
+  106  semanage fcontext -a -t httpd_sys_content_t '/mephi-web(/.*)?'
+  107  restorecon -Rv /mephi-web
+  108  ls -Zd /mephi-web
+  109  cp /etc/nginx/nginx.conf /etc/nginx/nginx.conf.bak
+  110  nginx -T 2>&1 | grep -nE 'configuration file|root[[:space:]]'
+  111  sed -i 's|^\([[:space:]]*root[[:space:]]*\)/usr/share/nginx/html;|\1/mephi-web;|' /etc/nginx/nginx.conf
+  112  grep -nE '^[[:space:]]*root[[:space:]]' /etc/nginx/nginx.conf
+  113  nginx -t
+  114  systemctl restart nginx
+  115  systemctl is-active nginx
+  116  systemctl is-enabled nginx
+  117  cp /etc/pam.d/login /etc/pam.d/login.bak
+  118  cp /etc/security/access.conf /etc/security/access.conf.bak
+  119  cat /etc/pam.d/login
+  120  grep -vE '^[[:space:]]*(#|$)' /etc/security/access.conf
+  121  cat > /etc/security/access-login.conf <<'EOF'
+  122  - : (curators) : ALL
+  123  + : ALL : ALL
+  124  EOF
+  125  sed -i '/^account.*pam_nologin.so/a account    required     pam_access.so accessfile=/etc/security/access-login.conf' /etc/pam.d/login
+  126  restorecon -v /etc/security/access-login.conf /etc/pam.d/login
+  127  cat /etc/security/access-login.conf
+  128  grep '^account' /etc/pam.d/login
+  129  cp /etc/login.defs /etc/login.defs.bak
+  130  sed -i 's/^PASS_MAX_DAYS[[:space:]].*/PASS_MAX_DAYS 90/' /etc/login.defs
+  131  for u in root admin user1 user2 user3 curator1 curator2; do     chage -M 90 "$u"; done
+  132  grep '^PASS_MAX_DAYS' /etc/login.defs
+  133  chage -l user1
+  134  cp /etc/security/pwquality.conf /etc/security/pwquality.conf.bak
+  135  cat >> /etc/security/pwquality.conf <<'EOF'
+  136  # MEPHI-2026 password policy
+  137  minlen = 12
+  138  dcredit = 0
+  139  ucredit = 0
+  140  lcredit = 0
+  141  ocredit = 0
+  142  enforce_for_root
+  143  EOF
+  144  grep -vE '^[[:space:]]*(#|$)' /etc/security/pwquality.conf
+  145  grep pam_pwquality /etc/pam.d/system-auth /etc/pam.d/password-auth
+  146  passwd user1
+  147  passwd user2
+  148  passwd user3
+  149  passwd curator1
+  150  passwd curator2
+  151  for u in user1 user2 user3 curator1 curator2; do     passwd -S "$u"; done
+  152  exit
+  153  echo 'Hello from Student: М265262' > /mephi-web/index.html
+  154  chmod 644 /mephi-web/index.html
+  155  restorecon -v /mephi-web/index.html
+  156  curl http://localhost/
+  157  history -a
+  158  reboot
+  159  mkdir -p /root/mephi-upload
+  160  dnf history > /root/dnf.out
+  161  journalctl -u nginx -b --no-pager > /root/journalctl.out
+  162  getcap /usr/sbin/tcpdump > /root/getcap.out
+  163  getenforce > /root/getenforce.out
+  164  stat /data/mephi-2026 /mephi-web > /root/stat.out
+  165  curl -fsS http://localhost/ > /root/curl.out
+  166  cp /root/*.out /root/mephi-upload/
+  167  ls -lh /root/mephi-upload/
+  168  cp /etc/fstab /root/mephi-upload/
+  169  cp /etc/passwd /root/mephi-upload/
+  170  cp /etc/group /root/mephi-upload/
+  171  cp /etc/security/pwquality.conf /root/mephi-upload/
+  172  awk -F: 'BEGIN {OFS=":"} {$2="REDACTED"; print}' /etc/shadow > /root/mephi-upload/shadow
+  173  history -a
+  174  history > /root/mephi-upload/history.out
+  175  ls -lh /root/mephi-upload/
+  176  awk -F: '$2!="REDACTED"{n++} END{print "Unmasked entries:", n+0}' /root/mephi-upload/shadow
+  177  grep -niE 'password|passwd|chpasswd|secret|token|sshpass|curl.*-u' /root/mephi-upload/history.out
+  178  cat /root/mephi-upload/curl.out
+  179  history -a
+  180  reboot
+  181  hostnamectl --static
+  182  uptime
+  183  df -hT /mephi-web
+  184  systemctl is-active nginx
+  185  systemctl is-enabled nginx
+  186  getenforce
+  187  getcap /usr/sbin/tcpdump
+  188  curl http://localhost/
+  189  journalctl -u nginx -b --no-pager > /root/mephi-upload/journalctl.out
+  190  getenforce > /root/mephi-upload/getenforce.out
+  191  curl -fsS http://localhost/ > /root/mephi-upload/curl.out
+  192  history -a
+  193  history > /root/mephi-upload/history.out
